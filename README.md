@@ -16,7 +16,7 @@ stale `uv.lock` fail rather than be rewritten.
 ## Versioning
 
 Move `v1` for compatible changes (every repo picks them up on its next run). Breaking change:
-tag `v2` and bump the `ci_ref` constant in template-python-app (rolls out as Renovate copier PRs).
+tag `v2` and bump the `workflows_ref` constant in template-python-app (rolls out as Renovate copier PRs).
 
 ## Visibility
 
