@@ -1,0 +1,77 @@
+# Reusable gate for template-python-app repos (AU2). Called by tag: uses: Richard-Lynch/ci/.github/workflows/python.yml@v1
+# Every job runs inside the caller's committed devcontainer (RULE-0077): devcontainers/ci builds
+# .devcontainer/devcontainer.json exactly as the editor does (postCreateCommand included), then runs the command.
+# GH_TOKEN is the job's read-only token, for zizmor's online audits (known-vulnerable actions, impostor
+# commits); it is read-only on every event, so PR code gains nothing it couldn't already read.
+name: python
+on:
+  workflow_call:
+    inputs:
+      python-versions:
+        description: JSON list of extra interpreters to test on (libraries' SPEC 0 window); '[]' for none
+        type: string
+        default: "[]"
+      smoke:
+        description: Build the prod image and probe it with `just smoke` (apps; needs docker-outside-of-docker)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  gate:
+    name: just check (devcontainer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          # UV_LOCKED=1: `just setup` (postCreate) and every `uv run` fail on a stale uv.lock instead of rewriting it
+          env: |
+            CI=true
+            UV_LOCKED=1
+            GH_TOKEN=${{ github.token }}
+          runCmd: just check
+
+  test:
+    name: just test-on ${{ matrix.python }} (devcontainer)
+    if: inputs.python-versions != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJSON(inputs.python-versions) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          env: |
+            CI=true
+            UV_LOCKED=1
+          runCmd: just test-on ${{ matrix.python }}
+
+  smoke:
+    name: just smoke (devcontainer)
+    if: inputs.smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The app devcontainer has the docker-outside-of-docker feature: the prod image is built and
+      # probed (docker exec) on the runner's daemon, from inside the same environment as the gate.
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          env: |
+            CI=true
+            UV_LOCKED=1
+          runCmd: just smoke

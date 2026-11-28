@@ -1,0 +1,21 @@
+# Reusable drift check (AU5): fails when the caller is behind template-python-app.
+name: drift
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          env: |
+            CI=true
+            UV_LOCKED=1
+          runCmd: just drift

@@ -1,0 +1,29 @@
+# ci
+
+Reusable GitHub Actions workflows for repos generated from
+[template-python-app](https://github.com/Richard-Lynch/template-python-app). Callers pin the major tag (`@v1`).
+
+| ID | Workflow | What |
+| --- | --- | --- |
+| W1 | `python.yml` | `just check` in the caller's devcontainer; optional interpreter matrix (`just test-on`); optional prod-image smoke test |
+| W2 | `build.yml` | `just build` in the devcontainer; uploads artifact `dist` |
+| W3 | `drift.yml` | `just drift` (copier check-update) in the devcontainer |
+
+Every gate step runs inside the caller's committed `.devcontainer/devcontainer.json` via
+`devcontainers/ci`, the same build path the editor uses (RULE-0077). `UV_LOCKED=1` makes any
+stale `uv.lock` fail rather than be rewritten.
+
+## Versioning
+
+Move `v1` for compatible changes (every repo picks them up on its next run). Breaking change:
+tag `v2` and bump the `ci_ref` constant in template-python-app (rolls out as Renovate copier PRs).
+
+## Repo settings
+
+Settings → Actions → General → Access: "Accessible from repositories owned by the user" (needed
+while this repo is private).
+
+## Pins
+
+Third-party actions are SHA-pinned (version in a comment); `zizmor.yml` allows ref-pins only for
+`Richard-Lynch/*`. Check: `zizmor --offline .github/workflows` and `actionlint`.
