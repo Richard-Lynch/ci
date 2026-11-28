@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/release.py status >> "$GITHUB_OUTPUT"
       - if: steps.status.outputs.released == 'false'
-        uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@v1
+        uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
           run: just build
       - if: steps.status.outputs.released == 'false'
