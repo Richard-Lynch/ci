@@ -15,6 +15,10 @@ on:
         description: Build the prod image and probe it with `just smoke` (apps; needs docker-outside-of-docker)
         type: boolean
         default: false
+      fetch-depth:
+        description: Commits to fetch; 0 = full history (the template repo renders itself with copier, which needs it)
+        type: number
+        default: 1
 permissions:
   contents: read
 jobs:
@@ -26,6 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.fetch-depth }}
       - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
           push: never
@@ -49,6 +54,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.fetch-depth }}
       - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
           push: never
@@ -66,6 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.fetch-depth }}
       # The app devcontainer has the docker-outside-of-docker feature: the prod image is built and
       # probed (docker exec) on the runner's daemon, from inside the same environment as the gate.
       - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
