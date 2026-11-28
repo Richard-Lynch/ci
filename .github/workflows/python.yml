@@ -1,8 +1,11 @@
-# Reusable gate for template-python-app repos (AU2). Called by tag: uses: Richard-Lynch/ci/.github/workflows/python.yml@v1
-# Every job runs inside the caller's committed devcontainer (RULE-0077): devcontainers/ci builds
-# .devcontainer/devcontainer.json exactly as the editor does (postCreateCommand included), then runs the command.
-# GH_TOKEN is the job's read-only token, for zizmor's online audits (known-vulnerable actions, impostor
-# commits); it is read-only on every event, so PR code gains nothing it couldn't already read.
+# Reusable gate for template-python-app repos (AU2). Called by tag:
+#   uses: Richard-Lynch/workflows-python/.github/workflows/python.yml@v1
+# Every job runs its command in the caller's committed devcontainer (RULE-0077) through the
+# devcontainer-run action: devcontainers/ci builds .devcontainer/devcontainer.json exactly as the
+# editor does (postCreateCommand included), reusing the image cached in ghcr.
+# Permissions: the caller grants `contents: read, packages: write`; each job keeps only what it needs.
+# Only `image` (push to main, merged code) writes the cache; PR code never holds a write token
+# (STD-021). GH_TOKEN in the gate is its read-only token, for zizmor's online audits.
 name: python
 on:
   workflow_call:
@@ -16,36 +19,69 @@ on:
         type: boolean
         default: false
       fetch-depth:
-        description: Commits to fetch; 0 = full history (the template repo renders itself with copier, which needs it)
+        description: Commits to fetch; 0 = full history (API-break checks against the last tag, copier renders)
         type: number
         default: 1
 permissions:
   contents: read
 jobs:
+  image:
+    name: devcontainer image (cache)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@v1
+        with:
+          run: just --version
+          push: always
+
   gate:
     name: just check (devcontainer)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@v1
         with:
-          push: never
-          # UV_LOCKED=1: `just setup` (postCreate) and every `uv run` fail on a stale uv.lock instead of rewriting it
-          env: |
-            CI=true
-            UV_LOCKED=1
-            GH_TOKEN=${{ github.token }}
-          runCmd: just check
+          run: just check
+          env: GH_TOKEN=${{ github.token }}
+
+  audit:
+    name: just audit (devcontainer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@v1
+        with:
+          run: just audit
 
   test:
     name: just test-on ${{ matrix.python }} (devcontainer)
     if: inputs.python-versions != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -54,31 +90,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@v1
         with:
-          push: never
-          env: |
-            CI=true
-            UV_LOCKED=1
-          runCmd: just test-on ${{ matrix.python }}
+          run: just test-on ${{ matrix.python }}
 
   smoke:
     name: just smoke (devcontainer)
     if: inputs.smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ inputs.fetch-depth }}
-      # The app devcontainer has the docker-outside-of-docker feature: the prod image is built and
-      # probed (docker exec) on the runner's daemon, from inside the same environment as the gate.
-      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+      # The app devcontainer has docker-outside-of-docker: the prod image is built and probed
+      # (docker exec) on the runner's daemon, from inside the same environment as the gate.
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@v1
         with:
-          push: never
-          env: |
-            CI=true
-            UV_LOCKED=1
-          runCmd: just smoke
+          run: just smoke
