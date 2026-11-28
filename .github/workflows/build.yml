@@ -36,7 +36,7 @@ jobs:
       - if: steps.status.outputs.released == 'false'
         uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just build
+          run: make build
       - if: steps.status.outputs.released == 'false'
         run: python3 tools/release.py notes > dist-notes.md
       - if: steps.status.outputs.released == 'false'

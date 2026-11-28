@@ -5,7 +5,7 @@ name: devcontainer-run
 description: Build (from the ghcr cache) and run a command in the repository's devcontainer
 inputs:
   run:
-    description: The command, e.g. `just check`
+    description: The command, e.g. `make check`
     required: true
   env:
     description: Extra KEY=VALUE lines for the container (CI=true and UV_LOCKED=1 are always set)
@@ -31,7 +31,7 @@ runs:
         imageName: ${{ steps.image.outputs.name }}
         cacheFrom: ${{ steps.image.outputs.name }}
         push: ${{ inputs.push }}
-        # UV_LOCKED=1: `just setup` (postCreate) and every `uv run` fail on a stale uv.lock instead of rewriting it
+        # UV_LOCKED=1: `make setup` (postCreate) and every `uv run` fail on a stale uv.lock instead of rewriting it
         env: |
           CI=true
           UV_LOCKED=1

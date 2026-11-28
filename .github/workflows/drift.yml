@@ -1,4 +1,4 @@
-# Reusable drift check (AU5): fails when the caller is behind template-python-app (`just drift`).
+# Reusable drift check (AU5): fails when the caller is behind template-python-app (`make drift`).
 name: drift
 on:
   workflow_call:
@@ -17,4 +17,4 @@ jobs:
           persist-credentials: false
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just drift
+          run: make drift
