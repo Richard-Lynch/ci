@@ -15,7 +15,7 @@ on:
         type: string
         default: "[]"
       smoke:
-        description: Build the prod image and probe it with `just smoke` (apps; needs docker-outside-of-docker)
+        description: Build the prod image and probe it with `make smoke` (apps; needs docker-outside-of-docker)
         type: boolean
         default: false
       fetch-depth:
@@ -39,11 +39,11 @@ jobs:
           persist-credentials: false
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just --version
+          run: make --version
           push: always
 
   gate:
-    name: just check (devcontainer)
+    name: make check (devcontainer)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -56,11 +56,11 @@ jobs:
           fetch-depth: ${{ inputs.fetch-depth }}
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just check
+          run: make check
           env: GH_TOKEN=${{ github.token }}
 
   audit:
-    name: just audit (devcontainer)
+    name: make audit (devcontainer)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -72,10 +72,10 @@ jobs:
           persist-credentials: false
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just audit
+          run: make audit
 
   test:
-    name: just test-on ${{ matrix.python }} (devcontainer)
+    name: make test-on ${{ matrix.python }} (devcontainer)
     if: inputs.python-versions != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -92,10 +92,10 @@ jobs:
           persist-credentials: false
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just test-on ${{ matrix.python }}
+          run: make test-on PYTHON=${{ matrix.python }}
 
   smoke:
-    name: just smoke (devcontainer)
+    name: make smoke (devcontainer)
     if: inputs.smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -110,4 +110,4 @@ jobs:
       # (docker exec) on the runner's daemon, from inside the same environment as the gate.
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just smoke
+          run: make smoke

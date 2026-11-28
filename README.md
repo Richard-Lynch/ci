@@ -5,9 +5,9 @@ Reusable GitHub Actions workflows for repos generated from
 
 | ID | Workflow | What |
 | --- | --- | --- |
-| W1 | `python.yml` | `just check` in the caller's devcontainer; optional interpreter matrix (`just test-on`); optional prod-image smoke test |
-| W2 | `build.yml` | `just build` in the devcontainer; uploads artifact `dist` |
-| W3 | `drift.yml` | `just drift` (copier check-update) in the devcontainer |
+| W1 | `python.yml` | `make check` in the caller's devcontainer; optional interpreter matrix (`make test-on`); optional prod-image smoke test |
+| W2 | `build.yml` | `make build` in the devcontainer; uploads artifact `dist` |
+| W3 | `drift.yml` | `make drift` (copier check-update) in the devcontainer |
 
 Every gate step runs inside the caller's committed `.devcontainer/devcontainer.json` via
 `devcontainers/ci`, the same build path the editor uses (RULE-0077). `UV_LOCKED=1` makes any

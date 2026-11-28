@@ -1,6 +1,6 @@
 # Reusable docs deploy (D13), in two jobs so the write token never meets repository code:
 #   build  read-only: mike builds the Zensical site for one version into the local gh-pages branch
-#          inside the caller's devcontainer (`just docs-deploy`); only that branch leaves the job,
+#          inside the caller's devcontainer (`make docs-deploy`); only that branch leaves the job,
 #          as a git bundle artifact.
 #   push   contents: write: runs no repository code and no devcontainer. It fetches the bundle into
 #          a fresh repository (hooks and config of its own, nothing from the checkout) and pushes
@@ -40,7 +40,7 @@ jobs:
           fi
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: just docs-deploy ${{ inputs.version }} ${{ inputs.alias }}
+          run: make docs-deploy VERSION=${{ inputs.version }} ALIAS=${{ inputs.alias }}
           env: |
             GIT_AUTHOR_NAME=github-actions[bot]
             GIT_AUTHOR_EMAIL=41898282+github-actions[bot]@users.noreply.github.com
