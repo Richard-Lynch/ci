@@ -18,10 +18,10 @@ stale `uv.lock` fail rather than be rewritten.
 Move `v1` for compatible changes (every repo picks them up on its next run). Breaking change:
 tag `v2` and bump the `ci_ref` constant in template-python-app (rolls out as Renovate copier PRs).
 
-## Repo settings
+## Visibility
 
-Settings → Actions → General → Access: "Accessible from repositories owned by the user" (needed
-while this repo is private).
+Public: generic workflow config, no secrets. Callers' online zizmor audits (run with their own read-only
+token) must be able to resolve `@v1` here.
 
 ## Pins
 
