@@ -27,3 +27,8 @@ token) must be able to resolve `@v1` here.
 
 Third-party actions are SHA-pinned (version in a comment); `zizmor.yml` allows ref-pins only for
 `Richard-Lynch/*`. Check: `zizmor --offline .github/workflows` and `actionlint`.
+
+## Working here
+
+`make` lists the targets. `make lint` is exactly what CI runs; `make repo-check` / `make repo-apply`
+diff and apply the rulesets and settings in `.github/` (the same `tools/repo.py` every repo carries).
