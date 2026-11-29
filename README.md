@@ -24,6 +24,14 @@ set another target must update their ruleset's required check. Other inputs: `py
 Compose-based devcontainers (`dockerComposeFile`) are supported: `devcontainer-run` passes `imageName`
 and `push` to `devcontainers/ci` and never `cacheTo`, which breaks compose configs.
 
+## Library layouts (v3.1)
+
+`devcontainer-run` runs `python3 tools/dev.py env` first when that file exists, so compose devcontainers
+can use strict `${VAR:?}` guards. `build.yml` detects the layout: v2 (`dk python release status|notes`
+in the dev image, artifact `python/dist/`) or, when `tools/release.py` exists at the root, the v1
+layout (`dist/`). Release status and notes are written to files inside the devcontainer and read back
+on the runner. v3.1.0 is additive (minor); v1-layout callers keep working.
+
 ## Versioning
 
 Callers pin EXACT tags (`@vX.Y.Z`); Renovate bumps them. There are no floating major tags. v3.0.0 is
