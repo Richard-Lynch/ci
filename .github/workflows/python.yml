@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@3014e90ad3275de5fc0faf132a2333c5c6aedd96 # v3.0.0 (this repo's own action, pinned)
         with:
           run: make --version
           push: always
@@ -58,7 +58,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@3014e90ad3275de5fc0faf132a2333c5c6aedd96 # v3.0.0 (this repo's own action, pinned)
         with:
           run: make "$TARGET"
           # TARGET reaches the container as env, so the input is never spliced into a shell command
@@ -77,7 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@3014e90ad3275de5fc0faf132a2333c5c6aedd96 # v3.0.0 (this repo's own action, pinned)
         with:
           run: make audit
 
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@3014e90ad3275de5fc0faf132a2333c5c6aedd96 # v3.0.0 (this repo's own action, pinned)
         with:
           run: make test-on PYTHON=${{ matrix.python }}
 
@@ -115,6 +115,6 @@ jobs:
           persist-credentials: false
       # The app devcontainer has docker-outside-of-docker: the prod image is built and probed
       # (docker exec) on the runner's daemon, from inside the same environment as the gate.
-      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@3014e90ad3275de5fc0faf132a2333c5c6aedd96 # v3.0.0 (this repo's own action, pinned)
         with:
           run: make smoke
