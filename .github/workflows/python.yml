@@ -1,5 +1,5 @@
 # Reusable gate for template-python-app repos (AU2). Called by tag:
-#   uses: Richard-Lynch/workflows-python/.github/workflows/python.yml@v2
+#   uses: Richard-Lynch/workflows-python/.github/workflows/python.yml@vX.Y.Z (exact tag; Renovate bumps it)
 # Every job runs its command in the caller's committed devcontainer (RULE-0077) through the
 # devcontainer-run action: devcontainers/ci builds .devcontainer/devcontainer.json exactly as the
 # editor does (postCreateCommand included), reusing the image cached in ghcr.
@@ -18,6 +18,10 @@ on:
         description: Build the prod image and probe it with `make smoke` (apps; needs docker-outside-of-docker)
         type: boolean
         default: false
+      target:
+        description: Make target the gate job runs in the devcontainer
+        type: string
+        default: check
       fetch-depth:
         description: Commits to fetch; 0 = full history (API-break checks against the last tag, copier renders)
         type: number
@@ -43,7 +47,7 @@ jobs:
           push: always
 
   gate:
-    name: make check (devcontainer)
+    name: make ${{ inputs.target }} (devcontainer)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -56,8 +60,11 @@ jobs:
           fetch-depth: ${{ inputs.fetch-depth }}
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: make check
-          env: GH_TOKEN=${{ github.token }}
+          run: make "$TARGET"
+          # TARGET reaches the container as env, so the input is never spliced into a shell command
+          env: |
+            GH_TOKEN=${{ github.token }}
+            TARGET=${{ inputs.target }}
 
   audit:
     name: make audit (devcontainer)

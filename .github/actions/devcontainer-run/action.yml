@@ -31,6 +31,8 @@ runs:
         imageName: ${{ steps.image.outputs.name }}
         cacheFrom: ${{ steps.image.outputs.name }}
         push: ${{ inputs.push }}
+        # No cacheTo: it breaks compose-based devcontainers (dockerComposeFile); the image is cached
+        # via imageName + push alone.
         # UV_LOCKED=1: `make setup` (postCreate) and every `uv run` fail on a stale uv.lock instead of rewriting it
         env: |
           CI=true
