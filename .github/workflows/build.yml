@@ -28,23 +28,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # tools/release.py (template-owned, stdlib) reads the version and asks the API about the release.
+      # v2 layout: `dk python release` (devkit-core, in the dev image) and python/dist/. v1 layout
+      # (tools/release.py at the root, dist/) keeps working. The commands run in the devcontainer and
+      # write into the workspace; the runner reads the files back (devcontainers/ci exposes no stdout).
+      - id: layout
+        run: |
+          if [ -f tools/release.py ]; then
+            {
+              echo "status=python3 tools/release.py status"
+              echo "notes=python3 tools/release.py notes"
+              echo "dist=dist/"
+            } >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "status=dk python release status"
+              echo "notes=dk python release notes"
+              echo "dist=python/dist/"
+            } >> "$GITHUB_OUTPUT"
+          fi
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
+        with:
+          run: ${{ steps.layout.outputs.status }} > .release-status
+          env: |
+            GH_TOKEN=${{ github.token }}
+            GITHUB_REPOSITORY=${{ github.repository }}
       - id: status
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/release.py status >> "$GITHUB_OUTPUT"
+        run: cat .release-status >> "$GITHUB_OUTPUT"
       - if: steps.status.outputs.released == 'false'
         uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@00e4cfabc11a4d06ec791f61cbe450d39b9e3126 # v2.0.0 (this repo's own action, pinned)
         with:
-          run: make build
-      - if: steps.status.outputs.released == 'false'
-        run: python3 tools/release.py notes > dist-notes.md
-      - if: steps.status.outputs.released == 'false'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dist
-          path: dist/
-          if-no-files-found: error
+          run: make build && ${{ steps.layout.outputs.notes }} > dist-notes.md
       - if: steps.status.outputs.released == 'false'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

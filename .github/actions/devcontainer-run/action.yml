@@ -26,6 +26,10 @@ runs:
         registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ github.token }}
+    # Compose devcontainers read .env (COMPOSE_PROJECT_NAME, CONFIG_HASH, DEV_WORKSPACE) before any
+    # initializeCommand runs, so write it first. Repos without tools/dev.py skip this.
+    - shell: bash
+      run: '[ ! -f tools/dev.py ] || python3 tools/dev.py env'
     - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
       with:
         imageName: ${{ steps.image.outputs.name }}
