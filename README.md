@@ -1,11 +1,11 @@
 # ci
 
 Reusable GitHub Actions workflows for repos generated from
-[template-python-app](https://github.com/Richard-Lynch/template-python-app). Callers pin the major tag (`@v1`).
+[template-python-app](https://github.com/Richard-Lynch/template-python-app). Callers pin an exact tag (`@vX.Y.Z`).
 
 | ID | Workflow | What |
 | --- | --- | --- |
-| W1 | `python.yml` | `make check` in the caller's devcontainer; optional interpreter matrix (`make test-on`); optional prod-image smoke test |
+| W1 | `python.yml` | `make <target>` (default `check`) in the caller's devcontainer; optional interpreter matrix (`make test-on`); optional prod-image smoke test |
 | W2 | `build.yml` | `make build` in the devcontainer; uploads artifact `dist` |
 | W3 | `drift.yml` | `make drift` (copier check-update) in the devcontainer |
 
@@ -13,15 +13,26 @@ Every gate step runs inside the caller's committed `.devcontainer/devcontainer.j
 `devcontainers/ci`, the same build path the editor uses (RULE-0077). `UV_LOCKED=1` makes any
 stale `uv.lock` fail rather than be rewritten.
 
+## Inputs
+
+`python.yml` takes `target` (default `check`): the make target the gate job runs, via `make "$TARGET"`
+(passed through env, not interpolated into the script). The job is named `make <target> (devcontainer)`,
+so the required-check name changes with it: with the default, `make check (devcontainer)`; callers that
+set another target must update their ruleset's required check. Other inputs: `python-versions`, `smoke`,
+`fetch-depth`.
+
+Compose-based devcontainers (`dockerComposeFile`) are supported: `devcontainer-run` passes `imageName`
+and `push` to `devcontainers/ci` and never `cacheTo`, which breaks compose configs.
+
 ## Versioning
 
-Move `v1` for compatible changes (every repo picks them up on its next run). Breaking change:
-tag `v2` and bump the `workflows_ref` constant in template-python-app (rolls out as Renovate copier PRs).
+Callers pin EXACT tags (`@vX.Y.Z`); Renovate bumps them. There are no floating major tags. v3.0.0 is
+breaking: floating majors are retired and the gate job name is now `make <target> (devcontainer)`.
 
 ## Visibility
 
 Public: generic workflow config, no secrets. Callers' online zizmor audits (run with their own read-only
-token) must be able to resolve `@v1` here.
+token) must be able to resolve the pinned tag here.
 
 ## Pins
 
