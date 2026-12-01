@@ -53,8 +53,8 @@ breaking: floating majors are retired and the gate job name is now `make <target
 the change is squash-merged and main is green. The workflows pin this repo's own action by commit,
 so it takes two passes: the first opens a PR pointing every self-pin at the feature commit; once
 that is squash-merged, the second tags the merge commit (annotated) and pushes it. It refuses
-unless main is clean, at origin and green, the version is newer than the last tag, and something
-under `.github/workflows/` or `.github/actions/` changed (`.github/release-rules.json`): a template
+unless main is clean, at origin and green, the version is newer than the last tag, and a reusable
+workflow or the action changed (`.github/release-rules.json`; never this repo's own `lint.yml`): a template
 update merged here never releases it (no update cycles). `make test` tests it.
 
 ## Visibility

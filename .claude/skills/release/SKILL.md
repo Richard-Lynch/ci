@@ -15,7 +15,7 @@ each run needs the user's approval):
 1. The feature PR is squash-merged and main's CI is green. Agree the version with the user (patch:
    fixes; minor: new inputs or jobs; major: a removed or renamed input, job or required check).
 2. `make release VERSION=vX.Y.Z ARGS=--dry-run`: the checks (clean `main` at origin, CI green,
-   newer than the last tag, something under `.github/workflows/` or `.github/actions/` changed:
+   newer than the last tag, a reusable workflow or the action changed:
    `.github/release-rules.json`). With self-pins it says it would open the self-pin PR.
 3. `make release VERSION=vX.Y.Z`: opens the PR pointing every self-pin at the feature commit
    (`# vX.Y.Z`). Wait for its CI, then the user squash-merges it.
