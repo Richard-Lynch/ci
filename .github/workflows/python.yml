@@ -1,4 +1,4 @@
-# Reusable gate for template-python-app repos (AU2). Called by tag:
+# Reusable gate for template-core repos (AU2), one caller per stack (template-core#35). Called by tag:
 #   uses: Richard-Lynch/workflows-python/.github/workflows/python.yml@vX.Y.Z (exact tag; Renovate bumps it)
 # Every job runs its command in the caller's committed devcontainer (RULE-0077) through the
 # devcontainer-run action: devcontainers/ci builds .devcontainer/devcontainer.json exactly as the
@@ -23,15 +23,23 @@ on:
         type: string
         default: check
       fetch-depth:
-        description: Commits to fetch; 0 = full history (API-break checks against the last tag, copier renders)
+        description: Commits to fetch; 0 = full history (API-break checks against the last tag, copier renders, history scans)
         type: number
         default: 1
+      audit:
+        description: Make target the audit job runs (known vulnerabilities in locked dependencies); '' skips the job
+        type: string
+        default: audit
+      image:
+        description: Cache the devcontainer image on pushes to main; one caller per repo sets it (the others false)
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
   image:
     name: devcontainer image (cache)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: inputs.image && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -67,7 +75,8 @@ jobs:
             TARGET=${{ inputs.target }}
 
   audit:
-    name: make audit (devcontainer)
+    name: make ${{ inputs.audit }} (devcontainer)
+    if: inputs.audit != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -79,7 +88,8 @@ jobs:
           persist-credentials: false
       - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@5bbb5a1464feb785f16f346129851c255a3f55d3 # v3.1.0 (this repo's own action, pinned)
         with:
-          run: make audit
+          run: make "$TARGET"
+          env: TARGET=${{ inputs.audit }}
 
   test:
     name: make test-on ${{ matrix.python }} (devcontainer)
