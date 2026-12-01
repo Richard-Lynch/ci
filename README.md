@@ -19,7 +19,17 @@ stale `uv.lock` fail rather than be rewritten.
 (passed through env, not interpolated into the script). The job is named `make <target> (devcontainer)`,
 so the required-check name changes with it: with the default, `make check (devcontainer)`; callers that
 set another target must update their ruleset's required check. Other inputs: `python-versions`, `smoke`,
-`fetch-depth`.
+`fetch-depth`, `audit` and `image`.
+
+## One caller per stack (v3.2)
+
+template-core repos call `python.yml` once per stack (template-core#35), each with its own target:
+the core's `core.yml` runs `make check-core` with `fetch-depth: 0` (its gitleaks scan reads the whole
+history) and `audit: ''` (no locked dependencies, no audit job), and owns the image cache; each stack's
+caller runs `make <stack>-check` and `make <stack>-audit` with `image: false`, so the devcontainer image
+is pushed once per merge. `audit` names the audit job's make target like `target` names the gate's (the
+job is `make <audit> (devcontainer)`); the defaults (`audit`, `image: true`) leave v3.1 callers
+unchanged (minor).
 
 Compose-based devcontainers (`dockerComposeFile`) are supported: `devcontainer-run` passes `imageName`
 and `push` to `devcontainers/ci` and never `cacheTo`, which breaks compose configs.
