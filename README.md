@@ -47,6 +47,16 @@ on the runner. v3.1.0 is additive (minor); v1-layout callers keep working.
 Callers pin EXACT tags (`@vX.Y.Z`); Renovate bumps them. There are no floating major tags. v3.0.0 is
 breaking: floating majors are retired and the gate job name is now `make <target> (devcontainer)`.
 
+## Releasing
+
+`make release VERSION=vX.Y.Z [ARGS=--dry-run]` on the host (the `release` skill drives it), after
+the change is squash-merged and main is green. The workflows pin this repo's own action by commit,
+so it takes two passes: the first opens a PR pointing every self-pin at the feature commit; once
+that is squash-merged, the second tags the merge commit (annotated) and pushes it. It refuses
+unless main is clean, at origin and green, the version is newer than the last tag, and something
+under `.github/workflows/` or `.github/actions/` changed (`.github/release-rules.json`): a template
+update merged here never releases it (no update cycles). `make test` tests it.
+
 ## Visibility
 
 Public: generic workflow config, no secrets. Callers' online zizmor audits (run with their own read-only
