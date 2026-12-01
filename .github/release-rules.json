@@ -1,1 +1,9 @@
-{"shipped": [".github/workflows/*", ".github/actions/**"]}
+{
+  "shipped": [
+    ".github/workflows/build.yml",
+    ".github/workflows/docs.yml",
+    ".github/workflows/drift.yml",
+    ".github/workflows/python.yml",
+    ".github/actions/**"
+  ]
+}
