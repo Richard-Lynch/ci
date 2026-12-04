@@ -15,6 +15,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@0aa46e7c90cd2c2b4ba38d7e4a29083b85bf9b7e # v3.2.0 (this repo's own action, pinned)
+      - uses: Richard-Lynch/workflows-python/.github/actions/devcontainer-run@5de73f08c22a65b5e96e3487efa9fed0019426a4 # v3.2.0 (this repo's own action, pinned)
         with:
           run: make drift
